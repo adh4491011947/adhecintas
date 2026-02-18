@@ -1,0 +1,15 @@
+{
+  "name": "ADHECINTAS Calculadora",
+  "short_name": "ADHECINTAS",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e74c3c",
+  "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

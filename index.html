@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADHECINTAS - Calculadora Película Stretch</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e74c3c">
+<link rel="apple-touch-icon" href="icon-180.png">
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js');
+  });
+}
+</script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+.card {
+    background: #fff;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    width: 360px;
+    max-width: 95%;
+    text-align: center;
+}
+h1 {
+    color: #e74c3c;
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+h2 {
+    color: #555;
+    font-size: 16px;
+    margin-bottom: 20px;
+    font-weight: normal;
+}
+input, button {
+    width: 90%;
+    padding: 12px;
+    margin: 8px 0;
+    font-size: 16px;
+    border-radius: 6px;
+    border: 1px solid #e74c3c;
+}
+button {
+    background-color: #e74c3c;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+button:active {
+    transform: scale(0.98);
+}
+#resultado {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fdf2f2;
+    border: 1px solid #e74c3c;
+    border-radius: 10px;
+    font-size: 18px;
+    color: #e74c3c;
+    font-weight: bold;
+}
+button.clear {
+    background: #999;
+    margin-top: 5px;
+}
+.footer-text {
+    margin-top: 15px;
+    font-size: 13px;
+    color: #999;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h1>ADHECINTAS</h1>
+<h2>Calculadora Película Stretch</h2>
+
+<input type="text" inputmode="decimal" id="peso" placeholder="Peso total del rollo (kg)">
+<input type="text" inputmode="decimal" id="pesoCentro" placeholder="Peso del centro (g) - opcional">
+<input type="text" inputmode="decimal" id="ancho" placeholder="Ancho (pulgadas)">
+<input type="text" inputmode="decimal" id="calibre" placeholder="Calibre">
+<input type="text" inputmode="decimal" id="pesoPallet" placeholder="Peso usado por pallet (kg)">
+<input type="text" inputmode="decimal" id="precioRollo" placeholder="Precio por rollo ($)">
+
+<button onclick="calcular()">Calcular</button>
+<button class="clear" onclick="limpiar()">Limpiar</button>
+
+<div id="resultado">Resultado</div>
+
+<div class="footer-text">© ADHECINTAS 2026</div>
+</div>
+
+<script>
+function getNumber(id){
+    const value = document.getElementById(id).value;
+    if(!value) return NaN;
+    return parseFloat(value.replace(",", "."));
+}
+
+function calcular() {
+    const pesoTotal = getNumber('peso');
+    const pesoCentroG = getNumber('pesoCentro') || 0;
+    const ancho = getNumber('ancho');
+    const calibre = getNumber('calibre');
+    const pesoPallet = getNumber('pesoPallet');
+    const precioRollo = getNumber('precioRollo');
+
+    if(isNaN(pesoTotal) || isNaN(ancho) || isNaN(calibre) || pesoTotal <=0 || ancho<=0 || calibre<=0){
+        document.getElementById('resultado').innerText="Ingresa todos los valores obligatorios correctamente";
+        return;
+    }
+
+    const pesoCentroKg = pesoCentroG / 1000;
+    const pesoNeto = pesoTotal - pesoCentroKg;
+
+    if(pesoNeto <= 0){
+        document.getElementById('resultado').innerText="El peso neto debe ser mayor a cero";
+        return;
+    }
+
+    const largoFt = (pesoNeto * 2500) / (ancho * calibre * 0.454);
+    const largoM = largoFt * 0.3048;
+
+    let resultadoHTML =
+        `Largo ≈ ${largoM.toFixed(2)} m / ${largoFt.toFixed(2)} ft`;
+
+    if(!isNaN(pesoPallet) && pesoPallet > 0){
+        const pallets = pesoNeto / pesoPallet;
+        resultadoHTML += `<br><br>Pallets aproximados ≈ ${pallets.toFixed(0)}`;
+
+        if(!isNaN(precioRollo) && precioRollo > 0){
+            const costoPorPallet = precioRollo / pallets;
+            resultadoHTML += `<br>Costo por pallet ≈ $${costoPorPallet.toFixed(2)}`;
+        }
+    }
+
+    document.getElementById('resultado').innerHTML = resultadoHTML;
+}
+
+function limpiar() {
+    document.querySelectorAll("input").forEach(i=>i.value="");
+    document.getElementById('resultado').innerHTML="Resultado";
+}
+</script>
+
+</body>
+</html>
